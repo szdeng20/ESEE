@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eco Hero Quiz – Team Sustainability Icebreaker</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Serif+Display:ital@0;1&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --leaf: #2d6a2f;
+    --moss: #4a8c3f;
+    --sage: #8db87a;
+    --sky: #b5e3c4;
+    --cream: #f5f0e8;
+    --earth: #6b4f2a;
+    --sun: #f0c843;
+    --coral: #e07050;
+    --ink: #1a1a1a;
+    --white: #ffffff;
+    --card-bg: rgba(255,255,255,0.92);
+    --shadow: 0 8px 40px rgba(45,106,47,0.13);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Serif Display', Georgia, serif;
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Leaf pattern background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 10% 20%, rgba(141,184,122,0.18) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 90% 80%, rgba(45,106,47,0.13) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(240,200,67,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    z-index: 1;
+  }
+
+  /* === HEADER === */
+  .header {
+    text-align: center;
+    padding: 2.5rem 0 2rem;
+    animation: fadeDown 0.7s ease both;
+  }
+  .header .badge {
+    display: inline-block;
+    background: var(--moss);
+    color: var(--white);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 0.3em 1em;
+    border-radius: 2em;
+    margin-bottom: 1rem;
+  }
+  .header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    line-height: 1.08;
+    color: var(--leaf);
+    letter-spacing: -0.02em;
+  }
+  .header p {
+    margin-top: 0.8rem;
+    font-size: 1.1rem;
+    color: var(--earth);
+    font-style: italic;
+  }
+  .leaf-row {
+    margin-top: 1.2rem;
+    font-size: 1.6rem;
+    letter-spacing: 0.2em;
+    opacity: 0.7;
+  }
+
+  /* === PROGRESS === */
+  .progress-bar-wrap {
+    background: rgba(141,184,122,0.25);
+    border-radius: 99px;
+    height: 8px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+    position: sticky;
+    top: 0.5rem;
+    z-index: 10;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--moss), var(--sun));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--moss);
+    text-align: right;
+    margin-top: -1.5rem;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* === SECTION TITLE === */
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 1rem;
+    animation: fadeUp 0.4s ease both;
+  }
+  .section-label .icon { font-size: 1.5rem; }
+  .section-label .title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.05em;
+    color: var(--moss);
+    text-transform: uppercase;
+  }
+
+  /* === QUESTION CARD === */
+  .q-card {
+    background: var(--card-bg);
+    border-radius: 18px;
+    padding: 1.5rem 1.6rem;
+    margin-bottom: 1.1rem;
+    box-shadow: var(--shadow);
+    border: 1.5px solid rgba(141,184,122,0.25);
+    animation: fadeUp 0.4s ease both;
+    transition: box-shadow 0.2s;
+  }
+  .q-card:hover { box-shadow: 0 12px 48px rgba(45,106,47,0.18); }
+  .q-text {
+    font-size: 1.05rem;
+    line-height: 1.5;
+    margin-bottom: 1rem;
+    color: var(--ink);
+  }
+  .q-pts {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    color: var(--moss);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  /* Option buttons */
+  .options { display: flex; flex-direction: column; gap: 0.5rem; }
+  .opt-btn {
+    background: rgba(181,227,196,0.18);
+    border: 1.5px solid rgba(141,184,122,0.3);
+    border-radius: 10px;
+    padding: 0.65rem 1rem;
+    text-align: left;
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 0.97rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.18s, border-color 0.18s, transform 0.12s;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: rgba(141,184,122,0.3);
+    border-color: var(--moss);
+    transform: translateX(3px);
+  }
+  .opt-btn.selected {
+    background: var(--moss);
+    border-color: var(--moss);
+    color: var(--white);
+  }
+  .opt-btn:disabled { cursor: default; opacity: 0.75; }
+  .opt-letter {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    background: rgba(45,106,47,0.12);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.18s;
+  }
+  .opt-btn.selected .opt-letter { background: rgba(255,255,255,0.25); }
+
+  /* Inline input */
+  .q-input {
+    width: 100%;
+    padding: 0.65rem 1rem;
+    border: 1.5px solid rgba(141,184,122,0.4);
+    border-radius: 10px;
+    font-family: 'DM Serif Display', Georgia, serif;
+    font-size: 0.97rem;
+    color: var(--ink);
+    background: rgba(245,240,232,0.5);
+    outline: none;
+    transition: border-color 0.18s;
+  }
+  .q-input:focus { border-color: var(--moss); }
+
+  /* === SUBMIT BUTTON === */
+  .submit-wrap { text-align: center; margin-top: 2.5rem; }
+  .submit-btn {
+    background: var(--leaf);
+    color: var(--white);
+    border: none;
+    border-radius: 99px;
+    padding: 1rem 3rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    box-shadow: 0 6px 24px rgba(45,106,47,0.35);
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  .submit-btn:hover { background: var(--moss); transform: translateY(-2px); box-shadow: 0 10px 32px rgba(45,106,47,0.4); }
+  .submit-btn:active { transform: translateY(0); }
+
+  /* === RESULT SCREEN === */
+  #result-screen {
+    display: none;
+    animation: zoomIn 0.6s cubic-bezier(.2,.8,.4,1) both;
+  }
+  .result-card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 2.5rem 2rem 3rem;
+    box-shadow: 0 16px 64px rgba(45,106,47,0.18);
+    border: 2px solid rgba(141,184,122,0.35);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .result-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 6px;
+    background: linear-gradient(90deg, var(--leaf), var(--sun), var(--moss));
+  }
+  .character-emoji {
+    font-size: 6rem;
+    display: block;
+    margin: 0.5rem 0 1rem;
+    animation: bounce 1.2s ease infinite alternate;
+  }
+  .character-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 2rem;
+    color: var(--leaf);
+    letter-spacing: -0.01em;
+  }
+  .character-tagline {
+    font-style: italic;
+    color: var(--earth);
+    font-size: 1.05rem;
+    margin-top: 0.3rem;
+  }
+  .score-display {
+    margin: 1.5rem auto;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    background: var(--leaf);
+    color: var(--white);
+    border-radius: 16px;
+    padding: 1.2rem 2.5rem;
+    box-shadow: 0 4px 20px rgba(45,106,47,0.3);
+  }
+  .score-display .label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    opacity: 0.8;
+    margin-bottom: 0.3rem;
+  }
+  .score-display .num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 3rem;
+    line-height: 1;
+  }
+  .score-display .denom {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    opacity: 0.75;
+  }
+  .character-desc {
+    max-width: 480px;
+    margin: 1.5rem auto 0;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--earth);
+  }
+  .trait-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-top: 1.2rem;
+  }
+  .pill {
+    background: rgba(141,184,122,0.25);
+    border: 1px solid rgba(74,140,63,0.25);
+    color: var(--moss);
+    border-radius: 99px;
+    padding: 0.3em 1em;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .restart-btn {
+    margin-top: 2rem;
+    background: transparent;
+    border: 2px solid var(--leaf);
+    color: var(--leaf);
+    border-radius: 99px;
+    padding: 0.75rem 2rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: background 0.18s, color 0.18s;
+  }
+  .restart-btn:hover { background: var(--leaf); color: var(--white); }
+
+  /* Score breakdown */
+  .breakdown {
+    margin-top: 2rem;
+    text-align: left;
+    background: rgba(181,227,196,0.15);
+    border-radius: 14px;
+    padding: 1.2rem 1.4rem;
+  }
+  .breakdown h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.88rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--moss);
+    margin-bottom: 0.8rem;
+  }
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.4rem 0;
+    border-bottom: 1px solid rgba(141,184,122,0.18);
+    font-size: 0.92rem;
+  }
+  .breakdown-row:last-child { border-bottom: none; }
+  .breakdown-row .cat { color: var(--ink); }
+  .breakdown-row .pts {
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    color: var(--moss);
+    font-size: 0.85rem;
+  }
+
+  /* Animations */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes zoomIn { from { opacity: 0; transform: scale(0.92); } to { opacity: 1; transform: scale(1); } }
+  @keyframes bounce { from { transform: translateY(0) rotate(-3deg); } to { transform: translateY(-10px) rotate(3deg); } }
+
+  /* Stagger delays */
+  .q-card:nth-child(1) { animation-delay: 0.05s; }
+  .q-card:nth-child(2) { animation-delay: 0.1s; }
+  .q-card:nth-child(3) { animation-delay: 0.15s; }
+  .q-card:nth-child(4) { animation-delay: 0.2s; }
+  .q-card:nth-child(5) { animation-delay: 0.25s; }
+
+  @media (max-width: 500px) {
+    .header h1 { font-size: 1.8rem; }
+    .result-card { padding: 2rem 1rem 2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="header">
+      <div class="badge">🌿 Team Icebreaker</div>
+      <h1>What's your<br>Eco Persona?</h1>
+      <p>Discover your sustainability character through your everyday green habits</p>
+      <div class="leaf-row">🌿 🌱 ♻️ 🌍 💧 ☀️</div>
+    </div>
+
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="prog" style="width:0%"></div>
+    </div>
+    <div class="progress-label" id="prog-label">0 / 0 answered</div>
+
+    <div id="questions-container"></div>
+
+    <div class="submit-wrap">
+      <button class="submit-btn" onclick="submitQuiz()">🌍 Reveal My Eco Character</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-card">
+      <span class="character-emoji" id="res-emoji"></span>
+      <div class="character-name" id="res-name"></div>
+      <div class="character-tagline" id="res-tagline"></div>
+      <div class="score-display">
+        <span class="label">Your Green Score</span>
+        <span class="num" id="res-score"></span>
+        <span class="denom" id="res-denom"></span>
+      </div>
+      <div class="character-desc" id="res-desc"></div>
+      <div class="trait-pills" id="res-traits"></div>
+      <div class="breakdown" id="res-breakdown">
+        <h3>Score Breakdown</h3>
+        <div id="breakdown-rows"></div>
+      </div>
+      <button class="restart-btn" onclick="restartQuiz()">↩ Try Again</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ===================== QUIZ DATA =====================
+const sections = [
+  {
+    icon: '💧',
+    title: 'Water Use',
+    questions: [
+      {
+        id: 'w1',
+        text: 'How long is your average shower?',
+        type: 'choice',
+        options: [
+          { label: 'Under 5 minutes ⚡', pts: 3 },
+          { label: '5–10 minutes', pts: 2 },
+          { label: '10–15 minutes', pts: 1 },
+          { label: 'I lose track 😅', pts: 0 },
+        ]
+      },
+      {
+        id: 'w2',
+        text: 'Do you turn off the tap while brushing your teeth?',
+        type: 'choice',
+        options: [
+          { label: 'Always ✅', pts: 3 },
+          { label: 'Most of the time', pts: 2 },
+          { label: 'Sometimes', pts: 1 },
+          { label: 'Never thought about it', pts: 0 },
+        ]
+      },
+      {
+        id: 'w3',
+        text: 'How often do you do laundry per week?',
+        type: 'choice',
+        options: [
+          { label: 'Once with a full load 👏', pts: 3 },
+          { label: 'Twice', pts: 2 },
+          { label: '3+ times', pts: 1 },
+          { label: 'Almost every day', pts: 0 },
+        ]
+      },
+    ]
+  },
+  {
+    icon: '⚡',
+    title: 'Energy Use',
+    questions: [
+      {
+        id: 'e1',
+        text: 'Do you switch off lights when leaving a room?',
+        type: 'choice',
+        options: [
+          { label: 'Always — habit for life! 💡', pts: 3 },
+          { label: 'Usually', pts: 2 },
+          { label: 'Sometimes', pts: 1 },
+          { label: 'Rarely', pts: 0 },
+        ]
+      },
+      {
+        id: 'e2',
+        text: 'Do you unplug devices when not in use?',
+        type: 'choice',
+        options: [
+          { label: 'Yes, I unplug everything 🔌', pts: 3 },
+          { label: 'Power strips with switches', pts: 2 },
+          { label: 'Some devices', pts: 1 },
+          { label: 'No, they stay plugged in', pts: 0 },
+        ]
+      },
+      {
+        id: 'e3',
+        text: 'How many hours do you run aircon per day?',
+        type: 'choice',
+        options: [
+          { label: 'I don\'t use aircon 🌬️', pts: 3 },
+          { label: 'Under 4 hours', pts: 2 },
+          { label: '4–8 hours', pts: 1 },
+          { label: '8+ hours', pts: 0 },
+        ]
+      },
+      {
+        id: 'e4',
+        text: 'Do you turn off your water heater after use?',
+        type: 'choice',
+        options: [
+          { label: 'Always ✅', pts: 3 },
+          { label: 'Usually', pts: 2 },
+          { label: 'Sometimes', pts: 1 },
+          { label: 'It stays on 24/7', pts: 0 },
+        ]
+      },
+    ]
+  },
+  {
+    icon: '🚌',
+    title: 'Transport',
+    questions: [
+      {
+        id: 't1',
+        text: 'What is your main mode of transport?',
+        type: 'choice',
+        options: [
+          { label: 'Walk or cycle 🚲', pts: 3 },
+          { label: 'Bus or MRT 🚌', pts: 2 },
+          { label: 'Carpool / shared ride', pts: 1 },
+          { label: 'Personal car 🚗', pts: 0 },
+        ]
+      },
+      {
+        id: 't2',
+        text: 'How often do you carpool or use public transport?',
+        type: 'choice',
+        options: [
+          { label: 'Every day', pts: 3 },
+          { label: 'A few times a week', pts: 2 },
+          { label: 'Occasionally', pts: 1 },
+          { label: 'Rarely or never', pts: 0 },
+        ]
+      },
+      {
+        id: 't3',
+        text: 'Have you ever cycled on a Park Connector Network (PCN)?',
+        type: 'choice',
+        options: [
+          { label: 'Yes, regularly! 🚴', pts: 3 },
+          { label: 'Yes, a few times', pts: 2 },
+          { label: 'No, but I want to try', pts: 1 },
+          { label: 'No interest', pts: 0 },
+        ]
+      },
+    ]
+  },
+  {
+    icon: '🥗',
+    title: 'Food Habits',
+    questions: [
+      {
+        id: 'f1',
+        text: 'How many times a week do you eat at a hawker centre?',
+        type: 'choice',
+        options: [
+          { label: '1–2 times (cooked at home mostly)', pts: 3 },
+          { label: '3–4 times', pts: 2 },
+          { label: '5–6 times', pts: 1 },
+          { label: 'Every day or more', pts: 0 },
+        ]
+      },
+      {
+        id: 'f2',
+        text: 'Do you bring your own container or tumbler?',
+        type: 'choice',
+        options: [
+          { label: 'Always — refillable life 🫙', pts: 3 },
+          { label: 'Often', pts: 2 },
+          { label: 'Sometimes', pts: 1 },
+          { label: 'Never', pts: 0 },
+        ]
+      },
+      {
+        id: 'f3',
+        text: 'Do you finish your food or often have leftovers?',
+        type: 'choice',
+        options: [
+          { label: 'Always finish — no waste! 🍽️', pts: 3 },
+          { label: 'Usually finish', pts: 2 },
+          { label: 'Sometimes have leftovers', pts: 1 },
+          { label: 'Often leave food behind', pts: 0 },
+        ]
+      },
+      {
+        id: 'f4',
+        text: 'Have you tried a plant-based meal at a hawker stall?',
+        type: 'choice',
+        options: [
+          { label: 'Yes, I seek them out! 🌱', pts: 3 },
+          { label: 'Yes, a couple of times', pts: 2 },
+          { label: 'Open to trying', pts: 1 },
+          { label: 'No, not interested', pts: 0 },
+        ]
+      },
+      {
+        id: 'f5',
+        text: 'When ordering a drink outside, do you use a single-use plastic straw?',
+        type: 'choice',
+        options: [
+          { label: 'Never — I always skip or use reusable 🥤', pts: 3 },
+          { label: 'Rarely', pts: 2 },
+          { label: 'Sometimes', pts: 1 },
+          { label: 'Yes, always', pts: 0 },
+        ]
+      },
+    ]
+  },
+  {
+    icon: '🛍️',
+    title: 'Shopping',
+    questions: [
+      {
+        id: 's1',
+        text: 'How often do you shop online?',
+        type: 'choice',
+        options: [
+          { label: 'Rarely — I prefer local markets 🏪', pts: 3 },
+          { label: 'Once or twice a month', pts: 2 },
+          { label: 'Weekly', pts: 1 },
+          { label: 'Multiple times a week', pts: 0 },
+        ]
+      },
+      {
+        id: 's2',
+        text: 'Do you bring your own bag when shopping?',
+        type: 'choice',
+        options: [
+          { label: 'Always — tote bag on standby 👜', pts: 3 },
+          { label: 'Usually', pts: 2 },
+          { label: 'Sometimes', pts: 1 },
+          { label: 'Never', pts: 0 },
+        ]
+      },
+      {
+        id: 's3',
+        text: 'Have you ever bought second-hand clothes or items?',
+        type: 'choice',
+        options: [
+          { label: 'Yes, it\'s my preferred way! ♻️', pts: 3 },
+          { label: 'Yes, occasionally', pts: 2 },
+          { label: 'No, but open to it', pts: 1 },
+          { label: 'No interest at all', pts: 0 },
+        ]
+      },
+    ]
+  },
+  {
+    icon: '🗑️',
+    title: 'Waste',
+    questions: [
+      {
+        id: 'r1',
+        text: 'Do you separate recyclables at home?',
+        type: 'choice',
+        options: [
+          { label: 'Yes, every single item ✅', pts: 3 },
+          { label: 'Most of the time', pts: 2 },
+          { label: 'Sometimes', pts: 1 },
+          { label: 'No, everything goes together', pts: 0 },
+        ]
+      },
+      {
+        id: 'r2',
+        text: 'Do you rinse recyclables before throwing them in the bin?',
+        type: 'choice',
+        options: [
+          { label: 'Yes, always 🚿', pts: 3 },
+          { label: 'Usually', pts: 2 },
+          { label: 'Sometimes', pts: 1 },
+          { label: 'Didn\'t know I should!', pts: 0 },
+        ]
+      },
+      {
+        id: 'r3',
+        text: 'Have you used a reverse vending machine (RVM)?',
+        type: 'choice',
+        options: [
+          { label: 'Yes, regularly! 🤖', pts: 3 },
+          { label: 'Yes, once or twice', pts: 2 },
+          { label: 'No, but I know where one is', pts: 1 },
+          { label: 'What\'s that?', pts: 0 },
+        ]
+      },
+    ]
+  },
+  {
+    icon: '📱',
+    title: 'Digital Habits',
+    questions: [
+      {
+        id: 'd1',
+        text: 'What is your average daily screen time (phone/laptop)?',
+        type: 'choice',
+        options: [
+          { label: 'Under 3 hours 👍', pts: 3 },
+          { label: '3–6 hours', pts: 2 },
+          { label: '6–9 hours', pts: 1 },
+          { label: '9+ hours', pts: 0 },
+        ]
+      },
+      {
+        id: 'd2',
+        text: 'Do you leave devices charging overnight?',
+        type: 'choice',
+        options: [
+          { label: 'Never — charged during day only ⚡', pts: 3 },
+          { label: 'Rarely', pts: 2 },
+          { label: 'Sometimes', pts: 1 },
+          { label: 'Yes, every night', pts: 0 },
+        ]
+      },
+      {
+        id: 'd3',
+        text: 'Do you prefer digital notes or paper?',
+        type: 'choice',
+        options: [
+          { label: 'Fully digital 💻', pts: 3 },
+          { label: 'Mostly digital', pts: 2 },
+          { label: 'Mix of both', pts: 1 },
+          { label: 'I love paper 📝', pts: 0 },
+        ]
+      },
+    ]
+  },
+  {
+    icon: '🌳',
+    title: 'Green Actions',
+    questions: [
+      {
+        id: 'g1',
+        text: 'Have you planted a tree or any plant recently?',
+        type: 'choice',
+        options: [
+          { label: 'Yes — I have a little garden! 🌿', pts: 3 },
+          { label: 'Yes, once', pts: 2 },
+          { label: 'Not yet but I want to', pts: 1 },
+          { label: 'No', pts: 0 },
+        ]
+      },
+      {
+        id: 'g2',
+        text: 'Have you ever joined a community clean-up activity?',
+        type: 'choice',
+        options: [
+          { label: 'Yes, more than once 🙌', pts: 3 },
+          { label: 'Yes, once', pts: 2 },
+          { label: 'No, but open to it', pts: 1 },
+          { label: 'No', pts: 0 },
+        ]
+      },
+      {
+        id: 'g3',
+        text: 'Have you visited the Sustainable Singapore Gallery?',
+        type: 'choice',
+        options: [
+          { label: 'Yes, multiple times 🏛️', pts: 3 },
+          { label: 'Yes, once', pts: 2 },
+          { label: 'No, but it\'s on my list', pts: 1 },
+          { label: 'Never heard of it', pts: 0 },
+        ]
+      },
+    ]
+  },
+];
+
+// ===================== CHARACTERS =====================
+const characters = [
+  {
+    min: 0, max: 20,
+    emoji: '🐢',
+    name: 'The Sleepy Tortoise',
+    tagline: '"Every journey starts with a single step… slowly."',
+    desc: 'You\'re just waking up to your eco journey! Like a tortoise, you carry your home on your back — now it\'s time to start carrying the planet\'s future too. Small consistent changes will get you there.',
+    traits: ['Early Stage', 'Learning Mode', 'Growth Ahead'],
+  },
+  {
+    min: 21, max: 38,
+    emoji: '🐝',
+    name: 'The Curious Bee',
+    tagline: '"Busy exploring, slowly building something sweet."',
+    desc: 'You\'re buzzing with some great green habits but there\'s still nectar to collect! Like a bee on a flower mission, you\'re making connections — keep pollinating ideas across your community.',
+    traits: ['Habit Forming', 'Community Curious', 'Growing Buzz'],
+  },
+  {
+    min: 39, max: 54,
+    emoji: '🦋',
+    name: 'The Eco Butterfly',
+    tagline: '"Transforming habits, one flutter at a time."',
+    desc: 'You\'ve gone through a real transformation! Your green habits are taking flight and you inspire those around you without even realising it. Keep spreading those beautiful wings.',
+    traits: ['Transforming', 'Inspiring Others', 'Mid-Journey'],
+  },
+  {
+    min: 55, max: 68,
+    emoji: '🦅',
+    name: 'The Green Eagle',
+    tagline: '"A clear vision of a sustainable future."',
+    desc: 'You soar above the noise with a sharp eye on sustainability. Your green habits are strong and intentional. You see the bigger picture and act accordingly — a true eco leader.',
+    traits: ['Sharp Habits', 'Eco Leader', 'Strategic Thinker'],
+  },
+  {
+    min: 69, max: 100,
+    emoji: '🌳',
+    name: 'The Ancient Tree',
+    tagline: '"Rooted in purpose, giving life to all around you."',
+    desc: 'You are the gold standard of sustainability! Like a rainforest giant, your habits run deep and wide. You don\'t just live sustainably — you create an ecosystem of green living for those around you. Extraordinary!',
+    traits: ['Fully Rooted', 'Ecosystem Builder', 'Sustainability Champion'],
+  },
+];
+
+// ===================== RENDER QUIZ =====================
+const container = document.getElementById('questions-container');
+let answers = {};
+let totalMax = 0;
+
+sections.forEach(sec => {
+  // Section label
+  const lbl = document.createElement('div');
+  lbl.className = 'section-label';
+  lbl.innerHTML = `<span class="icon">${sec.icon}</span><span class="title">${sec.title}</span>`;
+  container.appendChild(lbl);
+
+  sec.questions.forEach(q => {
+    totalMax += 3; // each q max is 3 pts
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    let optHtml = q.options.map((opt, i) => {
+      const letters = 'ABCD';
+      return `<button class="opt-btn" id="opt_${q.id}_${i}" onclick="selectOpt('${q.id}', ${i}, ${opt.pts})">\
+<span class="opt-letter">${letters[i]}</span>${opt.label}</button>`;
+    }).join('');
+    card.innerHTML = `
+      <div class="q-pts">📊 Max 3 pts</div>
+      <div class="q-text">${q.text}</div>
+      <div class="options">${optHtml}</div>`;
+    container.appendChild(card);
+  });
+});
+
+function selectOpt(qid, idx, pts) {
+  // Deselect previous
+  for (let i = 0; i < 4; i++) {
+    const btn = document.getElementById(`opt_${qid}_${i}`);
+    if (btn) { btn.classList.remove('selected'); btn.disabled = false; }
+  }
+  // Select new
+  const chosen = document.getElementById(`opt_${qid}_${idx}`);
+  if (chosen) { chosen.classList.add('selected'); chosen.disabled = true; }
+  answers[qid] = pts;
+  updateProgress();
+}
+
+const allQIds = sections.flatMap(s => s.questions.map(q => q.id));
+function updateProgress() {
+  const answered = Object.keys(answers).length;
+  const pct = (answered / allQIds.length) * 100;
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = `${answered} / ${allQIds.length} answered`;
+}
+
+// ===================== SUBMIT =====================
+function submitQuiz() {
+  const answered = Object.keys(answers).length;
+  if (answered < allQIds.length) {
+    const missing = allQIds.length - answered;
+    alert(`Please answer all questions! You have ${missing} left.`);
+    return;
+  }
+
+  let total = Object.values(answers).reduce((a, b) => a + b, 0);
+
+  // Score breakdown by section
+  let breakdownHTML = '';
+  let sectionScores = {};
+  sections.forEach(sec => {
+    let secScore = sec.questions.reduce((sum, q) => sum + (answers[q.id] || 0), 0);
+    let secMax = sec.questions.length * 3;
+    sectionScores[sec.title] = { score: secScore, max: secMax, icon: sec.icon };
+  });
+
+  for (const [title, data] of Object.entries(sectionScores)) {
+    breakdownHTML += `<div class="breakdown-row">
+      <span class="cat">${data.icon} ${title}</span>
+      <span class="pts">${data.score} / ${data.max}</span>
+    </div>`;
+  }
+
+  // Find character
+  const char = characters.find(c => total >= c.min && total <= c.max) || characters[characters.length - 1];
+
+  // Populate result
+  document.getElementById('res-emoji').textContent = char.emoji;
+  document.getElementById('res-name').textContent = char.name;
+  document.getElementById('res-tagline').textContent = char.tagline;
+  document.getElementById('res-score').textContent = total;
+  document.getElementById('res-denom').textContent = `out of ${totalMax} points`;
+  document.getElementById('res-desc').textContent = char.desc;
+  document.getElementById('res-traits').innerHTML = char.traits.map(t => `<span class="pill">${t}</span>`).join('');
+  document.getElementById('breakdown-rows').innerHTML = breakdownHTML;
+
+  // Switch screens
+  document.getElementById('quiz-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===================== RESTART =====================
+function restartQuiz() {
+  answers = {};
+  allQIds.forEach(qid => {
+    for (let i = 0; i < 4; i++) {
+      const btn = document.getElementById(`opt_${qid}_${i}`);
+      if (btn) { btn.classList.remove('selected'); btn.disabled = false; }
+    }
+  });
+  updateProgress();
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('quiz-screen').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
